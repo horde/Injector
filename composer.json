@@ -21,12 +21,12 @@
         "container",
         "autowiring"
     ],
-    "time": "2026-06-27",
+    "time": "2026-12-19",
     "repositories": [],
     "require": {
         "php": "^8.1",
         "psr/container": "^2",
-        "horde/exception": "^3 || dev-FRAMEWORK_6_0"
+        "horde/exception": "^3"
     },
     "require-dev": {
         "psr/event-dispatcher": "^1"
@@ -53,7 +53,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-FRAMEWORK_6_0": "3.x-dev"
+            "dev-FRAMEWORK_6_1": "3.x-dev"
         }
     }
 }
