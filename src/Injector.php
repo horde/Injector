@@ -434,7 +434,7 @@ class Injector implements Scope, ContainerInterface
     public function get(string $id)
     {
         // Detect circular dependencies
-        if (in_array($id, $this->resolutionStack, true)) {
+        if (in_array($id, $this->resolutionStack, true) && !$this->hasInstance($id)) {
             $cycle = [...$this->resolutionStack, $id];
             throw new CircularDependencyException(
                 sprintf(

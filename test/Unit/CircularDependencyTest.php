@@ -17,11 +17,13 @@ declare(strict_types=1);
 namespace Horde\Injector\Test\Unit;
 
 use Horde\Injector\CircularDependencyException;
+use Horde\Injector\Binder;
 use Horde\Injector\Injector;
 use Horde\Injector\NotFoundException;
 use Horde\Injector\TopLevel;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 #[CoversClass(Injector::class)]
 class CircularDependencyTest extends TestCase
@@ -70,6 +72,18 @@ class CircularDependencyTest extends TestCase
         $service = $injector->get(LinearA::class);
 
         $this->assertInstanceOf(LinearA::class, $service);
+    }
+
+    public function testRegisteredInstanceCanBeResolvedDuringItsCreation(): void
+    {
+        $injector = new Injector(new TopLevel());
+        $binder = new EarlyRegisteredBinder();
+        $injector->addBinder(stdClass::class, $binder);
+
+        $instance = $injector->get(stdClass::class);
+
+        $this->assertSame($instance, $binder->resolved);
+        $this->assertSame($instance, $injector->get(stdClass::class));
     }
 
     public function testResolutionStackCleanedUpAfterSuccess(): void
@@ -167,6 +181,24 @@ class CircularDependencyTest extends TestCase
         } catch (NotFoundException $e) {
             $this->assertStringContainsString('Cannot create', $e->getMessage());
         }
+    }
+}
+
+class EarlyRegisteredBinder implements Binder
+{
+    public ?stdClass $resolved = null;
+
+    public function create(Injector $injector): stdClass
+    {
+        $instance = new stdClass();
+        $injector->setInstance(stdClass::class, $instance);
+        $this->resolved = $injector->get(stdClass::class);
+        return $instance;
+    }
+
+    public function equals(Binder $binder): bool
+    {
+        return $binder === $this;
     }
 }
 
